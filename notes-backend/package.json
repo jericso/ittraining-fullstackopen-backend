@@ -21,7 +21,7 @@
   "dependencies": {
     "cross-env": "^10.1.0",
     "dotenv": "^16.4.7",
-    "express": "^4.21.2",
+    "express": "^5.3.0",
     "mongoose": "^8.12.1"
   },
   "devDependencies": {
