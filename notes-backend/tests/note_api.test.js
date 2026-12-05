@@ -1,10 +1,30 @@
-const { test, after } = require('node:test');
 const assert = require('node:assert');
+const { test, after, beforeEach } = require('node:test');
 const mongoose = require('mongoose');
 const supertest = require('supertest');
 const app = require('../app');
+const Note = require('../models/note');
 
 const api = supertest(app);
+
+const initialNotes = [
+  {
+    content: 'HTML is easy',
+    important: false,
+  },
+  {
+    content: 'Browser can execute only JavaScript',
+    important: true,
+  },
+];
+
+beforeEach(async () => {
+  await Note.deleteMany({});
+  let noteObject = new Note(initialNotes[0]);
+  await noteObject.save();
+  noteObject = new Note(initialNotes[1]);
+  await noteObject.save();
+});
 
 test('notes are returned as json', async () => {
   await api
@@ -18,7 +38,7 @@ test('all notes are returned', async () => {
 
   // execution gets here only after the HTTP request is complete
   // the result of HTTP request is saved in variable response
-  assert.strictEqual(response.body.length, 2);
+  assert.strictEqual(response.body.length, initialNotes.length);
 });
 
 test('a specific note is within the returned notes', async () => {
@@ -27,7 +47,7 @@ test('a specific note is within the returned notes', async () => {
   // execution gets here only after the HTTP request is complete
   // the result of HTTP request is saved in variable response
   const contents = response.body.map((e) => e.content);
-  assert(contents.includes('HTML is easy'));
+  assert(contents.includes(initialNotes[0].content));
 });
 
 after(async () => {
